@@ -1,0 +1,24 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: inventory-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/inventory_db
+    username: advisor
+    password: ${DB_PASSWORD:advisor}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    defer-datasource-initialization: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: inventory-service
+      auto-offset-reset: earliest
+  sql:
+    init:
+      mode: always
+ollama:
+  url: http://localhost:11434
+  model: llama3.2
