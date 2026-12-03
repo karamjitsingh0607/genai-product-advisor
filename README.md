@@ -1,6 +1,6 @@
 # GenAI Product Advisor
 
-> **Status: work in progress.** The first version of the code is written; end-to-end testing is pending.
+> **Status: work in progress.** The order flow and basic recommendations work locally; concurrency testing and reliability improvements are pending.
 
 A retail backend with separate order, inventory and billing services that communicate through Kafka,
 plus natural-language product recommendations.
@@ -21,15 +21,24 @@ flowchart LR
 
 Each service has its own PostgreSQL database.
 
+## What works today
+
+- Placing an order reserves stock, confirms the order and creates an invoice
+- Natural-language product recommendations through a local Llama 3.2 model
+- CI builds all services and runs unit tests for the stock reservation logic
+
 ## Design notes
 
 - **Optimistic locking:** `Product` has a `@Version` column, so concurrent updates cannot silently overwrite stock.
 - **Duplicate messages:** inventory records each processed order; billing allows one invoice per order.
 - **Recommendations:** currently live in inventory-service because it owns the product catalogue.
+- **Known limitation:** the model can add claims that are not in the product descriptions.
 
 ## Run locally
 
 Needs JDK 17+, Maven, Docker and [Ollama](https://ollama.com).
+
+If a local PostgreSQL is already using port 5432, stop it first.
 
 ```bash
 docker compose up -d
@@ -54,7 +63,7 @@ curl "localhost:8082/recommendations?query=something+for+long+coding+sessions"
 
 ## Roadmap
 
-- [ ] Verify the full order flow end to end
+- [x] Verify the order flow end to end
 - [ ] Concurrency test for optimistic locking
 - [ ] Retry backoff and dead-letter topics
 - [ ] Transactional outbox for reliable event publishing
